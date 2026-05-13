@@ -20,6 +20,7 @@ export default function DoctorCard({ doctor }: DoctorCardProps) {
         {/* Info */}
         <div className="flex-1 min-w-0">
           <h3 className="text-sm font-semibold text-gray-800 truncate group-hover:text-primary transition-colors">{doctor.name}</h3>
+          <p className="text-[11px] text-primary font-bold tracking-tight mt-0.5">{doctor.specialization || "General Physician"}</p>
           <p className="text-[10px] text-gray-400 font-medium uppercase tracking-wider mt-1 flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
             Active Team Member

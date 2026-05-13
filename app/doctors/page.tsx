@@ -8,6 +8,7 @@ import DoctorCard from "@/components/DoctorCard";
 export default function DoctorsPage() {
   const { doctors, addDoctor, loading } = useApp();
   const [name, setName] = useState("");
+  const [specialization, setSpecialization] = useState("");
   const [phone, setPhone] = useState("");
   const [adding, setAdding] = useState(false);
   const [doctorQuery, setDoctorQuery] = useState("");
@@ -38,8 +39,9 @@ export default function DoctorsPage() {
     if (!canSubmit || adding) return;
     setAdding(true);
     try {
-      await addDoctor(`Dr. ${name.trim()}`, "Medical Staff", phone);
+      await addDoctor(`Dr. ${name.trim()}`, specialization.trim() || "", phone);
       setName("");
+      setSpecialization("");
       setPhone("");
     } catch (err) {
       console.error("Failed to add doctor", err);
@@ -99,6 +101,32 @@ export default function DoctorsPage() {
                       className="w-full pl-11 pr-3 py-3 bg-gray-50/80 border border-gray-200 rounded-2xl text-sm text-gray-900 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-white transition-all"
                     />
                   </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Specialization</label>
+                  <input
+                    type="text"
+                    list="specializations"
+                    value={specialization}
+                    onChange={(e) => setSpecialization(e.target.value)}
+                    placeholder="e.g. Cardiologist (optional)"
+                    className="w-full px-4 py-3 bg-gray-50/80 border border-gray-200 rounded-2xl text-sm text-gray-900 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-white transition-all"
+                  />
+                  <datalist id="specializations">
+                    <option value="General Physician" />
+                    <option value="Cardiologist" />
+                    <option value="Dermatologist" />
+                    <option value="Neurologist" />
+                    <option value="Orthopedist" />
+                    <option value="Pediatrician" />
+                    <option value="Psychiatrist" />
+                    <option value="Surgeon" />
+                    <option value="Dentist" />
+                    <option value="Gynecologist" />
+                    <option value="Ophthalmologist" />
+                    <option value="ENT Specialist" />
+                  </datalist>
                 </div>
 
                 <div>

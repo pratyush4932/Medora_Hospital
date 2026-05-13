@@ -288,6 +288,31 @@ const hospitalService = {
       method: "DELETE",
     });
   },
+
+  /**
+   * Fetches the hospital's appointments
+   */
+  async getHospitalAppointments(): Promise<any[]> {
+    console.log("[API] Fetching hospital appointments...");
+    try {
+      const res: any = await apiRequest("/appointments/hospital");
+      return res.appointments || [];
+    } catch (err) {
+      console.error("[API] Failed to fetch hospital appointments:", err);
+      return [];
+    }
+  },
+
+  /**
+   * Updates an appointment's status
+   */
+  async updateAppointmentStatus(id: string, status: string): Promise<any> {
+    console.log(`[API] Updating appointment ${id} status to ${status}`);
+    return apiRequest(`/appointments/hospital/${id}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    });
+  },
 };
 
 export default hospitalService;

@@ -15,6 +15,7 @@ interface AppState {
   auth: { isLoggedIn: boolean; phone: string; hospital: HospitalInfo | null };
   patients: Patient[];
   doctors: Doctor[];
+  appointments: any[];
   toasts: ToastMessage[];
   loading: boolean;
   setAuthData: (data: { isLoggedIn: boolean; phone: string; hospital: HospitalInfo | null }) => void;
@@ -25,6 +26,7 @@ interface AppState {
   getPatient: (id: string) => Patient | undefined;
   addRecord: (patientPhone: string, file: File, date: string, type: string, aiSummary?: any) => Promise<any>;
   addDoctor: (name: string, specialization: string, phone: string) => Promise<void>;
+  updateAppointmentStatus: (id: string, status: string) => Promise<void>;
   removeDoctor: (id: string, name: string) => Promise<void>;
   removePatient: (id: string, name: string) => Promise<void>;
   deleteRecord: (recordId: string) => Promise<void>;
@@ -42,6 +44,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   });
   const [patients, setPatients] = useState<Patient[]>([]);
   const [doctors, setDoctors] = useState<Doctor[]>([]);
+  const [appointments, setAppointments] = useState<any[]>([]);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [loading, setLoading] = useState(true);
   
@@ -88,15 +91,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     setLoading(true);
     try {
-      console.log("[CONTEXT] Refreshing patients and doctors data...");
-      const [patientsData, doctorsData] = await Promise.all([
+      console.log("[CONTEXT] Refreshing hospital data...");
+      const [patientsData, doctorsData, appointmentsData] = await Promise.all([
         hospitalService.getPatients(),
-        hospitalService.getDoctors()
+        hospitalService.getDoctors(),
+        hospitalService.getHospitalAppointments()
       ]);
       
-      console.log(`[CONTEXT] Refresh complete. Found ${patientsData.length} patients and ${doctorsData.length} doctors.`);
+      console.log(`[CONTEXT] Refresh complete. Found ${patientsData.length} patients, ${doctorsData.length} doctors, ${appointmentsData.length} appointments.`);
       setPatients(patientsData);
       setDoctors(doctorsData);
+      setAppointments(appointmentsData);
     } catch (err) {
       console.error("Failed to refresh hospital data", err);
       showToast("error", "Failed to sync data with server");
@@ -132,6 +137,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setAuth({ isLoggedIn: false, phone: "", hospital: null });
     setPatients([]);
     setDoctors([]);
+    setAppointments([]);
     window.location.href = "/";
   }, []);
 
@@ -165,6 +171,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     // After adding, we trigger a refresh to ensure consistency with backend
     await refreshData();
     showToast("success", `${name} added to the team`);
+  }, [refreshData, showToast]);
+
+  const updateAppointmentStatus = useCallback(async (id: string, status: string) => {
+    try {
+      await hospitalService.updateAppointmentStatus(id, status);
+      await refreshData();
+      showToast("success", `Appointment marked as ${status}`);
+    } catch (err) {
+      console.error("Failed to update appointment status", err);
+      showToast("error", `Failed to update status`);
+    }
   }, [refreshData, showToast]);
 
   const removeDoctor = useCallback(async (id: string, name: string) => {
@@ -203,10 +220,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   return (
     <AppContext.Provider
       value={{
-        auth, patients, doctors, toasts, loading,
+        auth, patients, doctors, appointments, toasts, loading,
         setAuthData: setAuth, logout, refreshData,
         addPatient, searchPatients, getPatient,
-        addRecord, addDoctor, showToast, dismissToast,
+        addRecord, addDoctor, updateAppointmentStatus, showToast, dismissToast,
         removeDoctor, removePatient, deleteRecord
       }}
     >
