@@ -106,7 +106,9 @@ export default function AppointmentsPage() {
               </svg>
             </div>
             <div>
-              <p className="text-sm font-bold text-gray-900">Dr. {appt.doctor?.name || "Unknown"}</p>
+              <p className="text-sm font-bold text-gray-900">
+                {appt.doctor?.name?.startsWith('Dr.') ? appt.doctor.name : `Dr. ${appt.doctor?.name || "Unknown"}`}
+              </p>
               <p className="text-xs text-gray-500">Requested Doctor</p>
             </div>
           </div>
